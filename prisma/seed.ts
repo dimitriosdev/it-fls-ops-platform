@@ -2,7 +2,7 @@ import "dotenv/config";
 import { createAuthClient } from "@neon/auth";
 import { BetterAuthVanillaAdapter } from "@neon/auth/vanilla/adapters";
 import { UserRole } from "../src/generated/prisma/enums";
-import { isAllowedEmailDomain } from "../src/lib/auth/email-domain";
+import { isAllowedEmail } from "../src/lib/auth/email-domain";
 import { prisma } from "../src/lib/prisma";
 
 async function seedInitialAdmin(): Promise<void> {
@@ -18,7 +18,7 @@ async function seedInitialAdmin(): Promise<void> {
     throw new Error("ADMIN_EMAIL must be set.");
   }
 
-  if (!isAllowedEmailDomain(email)) {
+  if (!isAllowedEmail(email)) {
     throw new Error("ADMIN_EMAIL must use the @digitecgalaxus.ch domain.");
   }
 

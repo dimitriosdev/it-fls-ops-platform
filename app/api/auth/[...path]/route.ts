@@ -1,5 +1,5 @@
 import { auth } from "@/src/lib/auth/server";
-import { isAllowedEmailDomain } from "@/src/lib/auth/email-domain";
+import { isAllowedEmail } from "@/src/lib/auth/email-domain";
 
 const handlers = auth.handler();
 
@@ -26,10 +26,13 @@ export async function POST(
     payload !== null &&
     "email" in payload &&
     typeof payload.email === "string" &&
-    !isAllowedEmailDomain(payload.email)
+    !isAllowedEmail(payload.email)
   ) {
     return Response.json(
-      { message: "Only @digitecgalaxus.ch email addresses are allowed." },
+      {
+        message:
+          "Only @digitecgalaxus.ch email addresses or dmetozis@gmail.com are allowed.",
+      },
       { status: 403 },
     );
   }

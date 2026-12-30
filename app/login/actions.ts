@@ -10,7 +10,9 @@ const schema = z.object({
   password: z.string().min(1).max(128),
 });
 
-export type LoginState = { error?: string };
+export type LoginState = {
+  error?: "invalid-input" | "invalid-credentials" | "email-not-verified";
+};
 
 export async function loginAction(
   _prev: LoginState,
@@ -21,7 +23,7 @@ export async function loginAction(
     password: formData.get("password"),
   });
   if (!parsed.success) {
-    return { error: "Enter a valid email and password." };
+    return { error: "invalid-input" };
   }
 
   const { email, password } = parsed.data;
@@ -30,12 +32,17 @@ export async function loginAction(
     select: { isActive: true },
   });
   if (!profile?.isActive) {
-    return { error: "Invalid email or password." };
+    return { error: "invalid-credentials" };
   }
 
   const { error } = await auth.signIn.email({ email, password });
   if (error) {
-    return { error: "Invalid email or password." };
+    return {
+      error:
+        error.code === "email_not_confirmed"
+          ? "email-not-verified"
+          : "invalid-credentials",
+    };
   }
 
   redirect("/dashboard");

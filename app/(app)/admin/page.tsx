@@ -28,7 +28,7 @@ export default async function AdminPage({
   });
 
   return (
-    <main className="content">
+    <main className="content admin-settings">
       <PageHead
         title={t("Einstellungen", "Settings")}
         sub={t(
@@ -57,10 +57,10 @@ export default async function AdminPage({
                 name="email"
                 type="email"
                 required
-                pattern=".+@digitecgalaxus\.ch"
+                pattern="(?:.+@digitecgalaxus\.ch|dmetozis@gmail\.com)"
                 title={t(
-                  "Nur E-Mail-Adressen mit @digitecgalaxus.ch sind erlaubt.",
-                  "Only @digitecgalaxus.ch email addresses are allowed.",
+                  "Nur @digitecgalaxus.ch oder dmetozis@gmail.com sind erlaubt.",
+                  "Only @digitecgalaxus.ch email addresses or dmetozis@gmail.com are allowed.",
                 )}
               />
             </div>
@@ -98,23 +98,30 @@ export default async function AdminPage({
         <h3>
           {t("Benutzer", "Users")} ({users.length})
         </h3>
-        <div className="tablewrap">
+        <div className="tablewrap admin-users">
           <table>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>E-Mail</th>
-                <th>{t("Rolle", "Role")}</th>
-                <th>{t("Aktiv", "Active")}</th>
-                <th>{t("Passwort zurücksetzen", "Reset password")}</th>
+                <th scope="col">Name</th>
+                <th scope="col">E-Mail</th>
+                <th scope="col">{t("Rolle", "Role")}</th>
+                <th scope="col">{t("Aktiv", "Active")}</th>
+                <th scope="col">{t("Passwort zurücksetzen", "Reset password")}</th>
               </tr>
             </thead>
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td>{u.name}</td>
-                  <td>{u.email}</td>
                   <td>
+                    <span className="admin-user-label">Name</span>
+                    {u.name}
+                  </td>
+                  <td>
+                    <span className="admin-user-label">E-Mail</span>
+                    {u.email}
+                  </td>
+                  <td>
+                    <span className="admin-user-label">{t("Rolle", "Role")}</span>
                     <form action={changeRoleAction} className="filters">
                       <input type="hidden" name="userId" value={u.id} />
                       <select name="role" defaultValue={u.role}>
@@ -128,6 +135,7 @@ export default async function AdminPage({
                     </form>
                   </td>
                   <td>
+                    <span className="admin-user-label">{t("Aktiv", "Active")}</span>
                     <form action={setActiveAction}>
                       <input type="hidden" name="userId" value={u.id} />
                       <input type="hidden" name="isActive" value={String(!u.isActive)} />
@@ -139,6 +147,9 @@ export default async function AdminPage({
                     </form>
                   </td>
                   <td>
+                    <span className="admin-user-label">
+                      {t("Passwort zurücksetzen", "Reset password")}
+                    </span>
                     <form action={resetPasswordAction} className="filters">
                       <input type="hidden" name="userId" value={u.id} />
                       <input

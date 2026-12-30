@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { UserRole } from "@/src/generated/prisma/enums";
 import { requireAdmin } from "@/src/lib/auth/authorization";
-import { isAllowedEmailDomain } from "@/src/lib/auth/email-domain";
+import { isAllowedEmail } from "@/src/lib/auth/email-domain";
 import { neonAdmin } from "@/src/lib/auth/neon-admin";
 import { prisma } from "@/src/lib/prisma";
 
@@ -52,8 +52,10 @@ export async function createUser(input: unknown): Promise<ActionResult> {
   const parsed = createUserSchema.safeParse(input);
   if (!parsed.success) return fail("Invalid input.");
   const data = parsed.data;
-  if (!isAllowedEmailDomain(data.email)) {
-    return fail("Only @digitecgalaxus.ch email addresses are allowed.");
+  if (!isAllowedEmail(data.email)) {
+    return fail(
+      "Only @digitecgalaxus.ch email addresses or dmetozis@gmail.com are allowed.",
+    );
   }
 
   if (
