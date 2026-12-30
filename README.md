@@ -31,6 +31,13 @@ the current statistics page uses role-based access rather than a PIN. Keep
 secrets out of source control and use separate credentials and databases for
 development and production.
 
+For Vercel, configure `DATABASE_URL`, `NEON_AUTH_BASE_URL`, and
+`NEON_AUTH_COOKIE_SECRET` in the project environment for each deployment
+environment you use, then redeploy. Prisma client generation does not require
+`DIRECT_URL`; set it wherever you run migrations, including Vercel if migrations
+run there. Use the direct, non-pooled Neon connection string for that variable.
+Set `ADMIN_EMAIL` where you run the seed command.
+
 ## Local setup
 
 ```bash
@@ -54,7 +61,8 @@ npm run build
 npm start
 ```
 
-`npm run build` also generates the Prisma client. Apply migrations with
+`npm run build` also generates the Prisma client without connecting to the
+database. Set `DIRECT_URL` and apply migrations with
 `npx prisma migrate deploy` as part of deployment before starting the updated
 application. After changing the schema, regenerate the client with
 `npm run db:generate` and restart any running development server so its cached
