@@ -7,7 +7,6 @@ import {
   addLookupAction,
   changeRoleAction,
   createUserAction,
-  resetPasswordAction,
   setActiveAction,
 } from "./actions";
 
@@ -65,19 +64,6 @@ export default async function AdminPage({
               />
             </div>
             <div className="field">
-              <label>
-                {t("Initiales Passwort (min. 12)", "Initial password (min. 12)")}
-              </label>
-              <input
-                name="password"
-                type="password"
-                required
-                minLength={12}
-                maxLength={128}
-                autoComplete="new-password"
-              />
-            </div>
-            <div className="field">
               <label>{t("Rolle", "Role")}</label>
               <select name="role" defaultValue={UserRole.REPORTER}>
                 {Object.values(UserRole).map((r) => (
@@ -106,7 +92,6 @@ export default async function AdminPage({
                 <th scope="col">E-Mail</th>
                 <th scope="col">{t("Rolle", "Role")}</th>
                 <th scope="col">{t("Aktiv", "Active")}</th>
-                <th scope="col">{t("Passwort zurücksetzen", "Reset password")}</th>
               </tr>
             </thead>
             <tbody>
@@ -143,25 +128,6 @@ export default async function AdminPage({
                         {u.isActive
                           ? t("Deaktivieren", "Disable")
                           : t("Aktivieren", "Enable")}
-                      </button>
-                    </form>
-                  </td>
-                  <td>
-                    <span className="admin-user-label">
-                      {t("Passwort zurücksetzen", "Reset password")}
-                    </span>
-                    <form action={resetPasswordAction} className="filters">
-                      <input type="hidden" name="userId" value={u.id} />
-                      <input
-                        name="password"
-                        type="password"
-                        minLength={12}
-                        maxLength={128}
-                        required
-                        autoComplete="new-password"
-                      />
-                      <button className="btn" type="submit">
-                        OK
                       </button>
                     </form>
                   </td>

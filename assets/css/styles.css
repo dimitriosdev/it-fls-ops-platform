@@ -2935,10 +2935,6 @@ body.role-reporter .topbrand {
     overflow-wrap: anywhere;
   }
 
-  .admin-users td:nth-child(5) {
-    grid-column: 1 / -1;
-  }
-
   .admin-user-label {
     display: block;
     color: #6d7c8d;
@@ -2955,19 +2951,13 @@ body.role-reporter .topbrand {
     margin: 0;
   }
 
-  .admin-users .filters select,
-  .admin-users .filters input {
+  .admin-users .filters select {
+    flex: 1;
     min-width: 0;
     width: 100%;
   }
 
-  .admin-users .filters select,
-  .admin-users .filters input[type="password"] {
-    flex: 1;
-  }
-
-  .admin-users td:nth-child(4) form,
-  .admin-users td:nth-child(5) form {
+  .admin-users td:nth-child(4) form {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px;
