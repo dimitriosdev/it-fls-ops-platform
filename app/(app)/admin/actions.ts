@@ -8,7 +8,6 @@ import { prisma } from "@/src/lib/prisma";
 import {
   changeUserRole,
   createUser,
-  resetUserPassword,
   setUserActive,
   type ActionResult,
 } from "@/src/server/users";
@@ -25,7 +24,6 @@ export async function createUserAction(formData: FormData): Promise<void> {
     await createUser({
       name: formData.get("name"),
       email: formData.get("email"),
-      password: formData.get("password"),
       role: formData.get("role"),
     }),
   );
@@ -42,15 +40,6 @@ export async function setActiveAction(formData: FormData): Promise<void> {
     await setUserActive({
       userId: formData.get("userId"),
       isActive: formData.get("isActive") === "true",
-    }),
-  );
-}
-
-export async function resetPasswordAction(formData: FormData): Promise<void> {
-  finish(
-    await resetUserPassword({
-      userId: formData.get("userId"),
-      password: formData.get("password"),
     }),
   );
 }

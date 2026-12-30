@@ -17,8 +17,8 @@ export default async function LoginPage() {
       <p>
         {pick(
           lang,
-          "Melde dich mit deinem Mitarbeiterkonto an.",
-          "Sign in with your employee account.",
+          "Melde dich mit deiner Geschäfts-E-Mail an. Kein Passwort nötig.",
+          "Sign in with your work email. No password needed.",
         )}
       </p>
       <LoginForm lang={lang} />

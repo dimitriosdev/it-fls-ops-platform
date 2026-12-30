@@ -2,6 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { UserRole } from "@/src/generated/prisma/enums";
+import { isAllowedEmail, nameFromEmail } from "@/src/lib/auth/email-domain";
 import { auth } from "@/src/lib/auth/server";
 import { prisma } from "@/src/lib/prisma";
 
@@ -14,12 +15,22 @@ export async function getCurrentUser() {
     throw error;
   }
 
-  const email = session?.user.email.trim().toLowerCase();
-  if (!email) {
+  // An unverified address proves nothing about who is signed in.
+  if (!session?.user?.emailVerified) {
     return null;
   }
 
-  const user = await prisma.user.findUnique({
+  const email = session.user.email.trim().toLowerCase();
+  if (!isAllowedEmail(email)) {
+    return null;
+  }
+  const user = (await findProfile(email)) ?? (await createReporter(email));
+
+  return user?.isActive ? user : null;
+}
+
+function findProfile(email: string) {
+  return prisma.user.findUnique({
     where: { email },
     select: {
       id: true,
@@ -29,8 +40,15 @@ export async function getCurrentUser() {
       isActive: true,
     },
   });
+}
 
-  return user?.isActive ? user : null;
+async function createReporter(email: string) {
+  // The layout and page can both get here at once on a first visit.
+  await prisma.user.createMany({
+    data: [{ email, name: nameFromEmail(email), role: UserRole.REPORTER }],
+    skipDuplicates: true,
+  });
+  return findProfile(email);
 }
 
 export async function hasRole(...roles: Role[]): Promise<boolean> {

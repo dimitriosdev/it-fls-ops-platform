@@ -76,8 +76,35 @@
   opacity: 0.6;
   cursor: default;
 }
+.auth-link {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0645ad;
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.auth-link:hover {
+  color: #003078;
+}
+.auth-link:disabled,
+.auth-link[aria-disabled="true"] {
+  color: #666;
+  cursor: default;
+}
 .auth-error {
   margin: 0 0 12px;
   color: #c0392b;
+  font-size: 13px;
+}
+.auth-notice {
+  margin: 0 0 12px;
+  color: #555;
   font-size: 13px;
 }

@@ -10,27 +10,33 @@ stock database.
 
 - Node.js `^20.19.0`, `^22.12.0`, or `>=24.0.0` and npm.
 - A PostgreSQL database accessible through Neon and a Neon Auth instance.
-- A Neon Auth trusted origin for the application (and for the seed command, if
-  different).
+- A Neon Auth trusted origin for the application.
+- In Neon Auth, sign-up and sign-in with email enabled. Enable verification at
+  sign-up using verification codes. Configure an email provider for production.
 
 ## Configuration
 
 Copy [`.env.example`](.env.example) to `.env` and set the following values:
 
-| Variable                  | Purpose                                                                                                                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `DATABASE_URL`            | Pooled PostgreSQL connection used by the application, seed, and import scripts.                                                      |
-| `DIRECT_URL`              | Direct PostgreSQL connection used by the Prisma CLI for migrations.                                                                  |
-| `NEON_AUTH_BASE_URL`      | Base URL of the Neon Auth instance.                                                                                                  |
-| `NEON_AUTH_COOKIE_SECRET` | Cryptographically random secret of at least 32 characters for auth cookies.                                                          |
-| `ADMIN_EMAIL`             | Initial admin email for the seed command; it must use `@digitecgalaxus.ch`.                                                          |
-| `ADMIN_PASSWORD`          | Initial admin password for the seed command; 12–128 characters.                                                                      |
-| `SEED_ORIGIN`             | Optional origin sent to Neon Auth by the seed command; defaults to `http://localhost:3000` and must be trusted by the auth instance. |
+| Variable                  | Purpose                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`            | Pooled PostgreSQL connection used by the application, seed, and import scripts. |
+| `DIRECT_URL`              | Direct PostgreSQL connection used by the Prisma CLI for migrations.             |
+| `NEON_AUTH_BASE_URL`      | Base URL of the Neon Auth instance.                                             |
+| `NEON_AUTH_COOKIE_SECRET` | Cryptographically random secret of at least 32 characters for auth cookies.     |
+| `ADMIN_EMAIL`             | Initial admin email for the seed command; it must use `@digitecgalaxus.ch`.     |
 
 `STATS_PIN` is present in the example environment and CI configuration, but
 the current statistics page uses role-based access rather than a PIN. Keep
 secrets out of source control and use separate credentials and databases for
 development and production.
+
+For Vercel, configure `DATABASE_URL`, `NEON_AUTH_BASE_URL`, and
+`NEON_AUTH_COOKIE_SECRET` in the project environment for each deployment
+environment you use, then redeploy. Prisma client generation does not require
+`DIRECT_URL`; set it wherever you run migrations, including Vercel if migrations
+run there. Use the direct, non-pooled Neon connection string for that variable.
+Set `ADMIN_EMAIL` where you run the seed command.
 
 ## Local setup
 
@@ -41,11 +47,11 @@ npm run db:seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and sign in with the
-seeded admin credentials. `npm run dev` generates the Prisma client before
-starting Next.js. The seed creates the initial admin's Neon Auth account and
-local profile; if an active admin profile already exists for `ADMIN_EMAIL`,
-it makes no changes. The seed currently uses the name defined in
+Open [http://localhost:3000](http://localhost:3000), enter `ADMIN_EMAIL`, and
+enter the emailed code. `npm run dev` generates the Prisma client before
+starting Next.js. The seed creates only the initial admin's local profile; if
+an active admin profile already exists for `ADMIN_EMAIL`, it makes no changes.
+The seed currently uses the name defined in
 [`prisma/seed.ts`](prisma/seed.ts).
 
 To build and run the production server:
@@ -55,7 +61,8 @@ npm run build
 npm start
 ```
 
-`npm run build` also generates the Prisma client. Apply migrations with
+`npm run build` also generates the Prisma client without connecting to the
+database. Set `DIRECT_URL` and apply migrations with
 `npx prisma migrate deploy` as part of deployment before starting the updated
 application. After changing the schema, regenerate the client with
 `npm run db:generate` and restart any running development server so its cached
@@ -65,13 +72,16 @@ indicates that the corresponding migration has not been applied.
 
 ## Authentication and access
 
-Neon Auth stores credentials; the local `User` record supplies the application
-role and active flag. Signing in requires an active local user profile. Admins
-can create accounts and manage roles, activation, and passwords in Settings.
-Account creation through the admin flow, the app's email-signup endpoint, and
-the initial-admin seed is restricted to `@digitecgalaxus.ch`. This application
-check does not configure restrictions on direct access to the Neon Auth
-service; configure the provider separately if direct registration is enabled.
+Sign-in is passwordless: users enter their email and a one-time email code.
+Neon Auth verifies the email address; the local `User` record
+supplies the application role and active flag. A verified `@digitecgalaxus.ch`
+address without a profile gets a `REPORTER` profile on first sign-in. Disabled
+users cannot get back in.
+
+Admins can add users in Settings to give them a role before their first
+sign-in, and can manage roles and activation. No account needs to be created in
+Neon. The domain restriction is enforced by the application when it sends codes
+and reads sessions, not by the Neon Auth service itself.
 
 | Role        | Ticket access and navigation                                                       | Inventory and administration                                                                  |
 | ----------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -161,7 +171,7 @@ rules before using their output.
 
 ```text
 app/
-  login/, logout/, api/auth/  # Neon Auth login and proxy routes
+  login/, logout/             # email-code sign-in and sign-out
   (app)/                      # authenticated shell and role-specific navigation
     dashboard/, reports/      # ticket dashboards and reporter reports
     tickets/, support/        # ticket creation, details, actions, and staff redirect

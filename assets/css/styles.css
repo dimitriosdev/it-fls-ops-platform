@@ -2022,24 +2022,24 @@ tbody tr:hover {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: min(300px, calc(100vw - 20px));
+  width: min(280px, calc(100vw - 20px));
   max-height: calc(100vh - 90px);
   max-height: calc(100dvh - 90px);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: #fff;
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: 0 6px 28px #00000026;
-  padding: 4px 0;
+  padding: 2px 0;
   z-index: 50;
-  font-size: 14px;
+  font-size: 12px;
 }
 .usermenu[hidden] {
   display: none;
 }
 .um-group {
-  padding: 8px 16px;
+  padding: 5px 12px;
   border-bottom: 1px solid #e8e8e8;
 }
 .um-group:last-child {
@@ -2049,12 +2049,15 @@ tbody tr:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
+  gap: 8px;
+  min-height: 30px;
+  padding: 3px 6px;
   width: 100%;
   background: none;
   border: 0;
+  border-radius: 6px;
   font: inherit;
+  line-height: 1.25;
   color: var(--ink);
   text-align: left;
 }
@@ -2066,7 +2069,7 @@ tbody tr:hover {
 .um-label {
   font-size: 12px;
   color: #7a7a7a;
-  padding: 6px 0 2px;
+  padding: 2px 6px 1px;
 }
 .um-select {
   border: 1px solid var(--line);
@@ -2875,5 +2878,221 @@ body.role-reporter .topbrand {
 
   .ticket-card-assignee {
     grid-column: 1 / -1;
+  }
+}
+
+.admin-user-label {
+  display: none;
+}
+
+@media (max-width: 620px) {
+  .admin-users {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+  }
+
+  .admin-users table {
+    display: block;
+    min-width: 0;
+  }
+
+  .admin-users thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .admin-users tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .admin-users tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 12px;
+    padding: 6px 10px;
+    border: 1px solid #dedede;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .admin-users td {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: 5px;
+    padding: 8px 2px;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-user-label {
+    display: block;
+    color: #6d7c8d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .admin-users .filters {
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .admin-users .filters select {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .admin-users td:nth-child(4) form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .admin-users td:nth-child(4) form .btn {
+    grid-column: 1 / -1;
+  }
+}
+
+.admin-settings .field label {
+  color: #536274;
+}
+
+.admin-settings input:not([type="hidden"]),
+.admin-settings select,
+.admin-settings textarea {
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid #b8b8b8;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #222;
+  box-shadow: inset 0 1px 2px #0000000a;
+}
+
+.admin-settings input:not([type="hidden"]),
+.admin-settings textarea {
+  padding: 8px 10px;
+}
+
+.admin-settings select {
+  padding: 7px 10px;
+}
+
+.admin-settings input:not([type="hidden"]):focus,
+.admin-settings select:focus,
+.admin-settings textarea:focus {
+  border-color: #3b82f6;
+  outline: 0;
+  box-shadow: 0 0 0 2px #3b82f626;
+}
+
+.admin-settings .btn {
+  min-height: 34px;
+  padding: 7px 14px;
+  border: 1px solid #b8b8b8;
+  border-radius: 999px;
+  background: #fff;
+  color: #222;
+  font-weight: 600;
+}
+
+.admin-settings .btn:hover:not(:disabled) {
+  background: #f1f1f1;
+  filter: none;
+}
+
+.admin-settings .btn.primary {
+  border-color: #3e3e3e;
+  border-radius: 4px;
+  background: #3e3e3e;
+  color: #fff;
+}
+
+.admin-settings .btn.primary:hover:not(:disabled) {
+  border-color: #292929;
+  background: #292929;
+}
+
+.admin-settings .btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.admin-settings .btn:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+@media (max-width: 620px) {
+  .admin-settings .card {
+    margin-bottom: 10px;
+    padding: 11px;
+  }
+
+  .admin-settings .card h3 {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .admin-settings .formgrid {
+    gap: 8px;
+  }
+
+  .admin-settings .field {
+    gap: 3px;
+    margin-bottom: 0;
+  }
+
+  .admin-settings .field label {
+    font-size: 11px;
+  }
+
+  .admin-settings input:not([type="hidden"]),
+  .admin-settings select,
+  .admin-settings textarea {
+    min-height: 32px;
+  }
+
+  .admin-settings input:not([type="hidden"]),
+  .admin-settings textarea {
+    padding: 6px 8px;
+  }
+
+  .admin-settings select {
+    padding: 5px 8px;
+  }
+
+  .admin-settings .formactions {
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .admin-settings .btn {
+    min-height: 30px;
+    padding: 5px 11px;
+  }
+
+  .admin-users tbody {
+    gap: 6px;
+  }
+
+  .admin-users td {
+    gap: 3px;
+    padding: 6px 2px;
   }
 }
