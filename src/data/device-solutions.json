@@ -1,0 +1,471 @@
+{
+  "IT_Devices": {
+    "Computer / Thin Client": {
+      "Not Starting": [
+        "Checked power connection",
+        "Tested power outlet",
+        "Restarted device",
+        "Replaced power adapter",
+        "Replaced device",
+        "Escalated to IT"
+      ],
+      "No Connection": [
+        "Checked Ethernet connection",
+        "Reconnected network cable",
+        "Replaced network cable",
+        "Restarted device",
+        "Escalated to IT"
+      ],
+      "Login Issue": [
+        "Verified login credentials",
+        "Restarted device",
+        "Checked account status",
+        "Escalated to IT"
+      ],
+      "Slow / Frozen": [
+        "Restarted application",
+        "Restarted device",
+        "Checked system performance",
+        "Escalated to IT"
+      ],
+      "Software Issue": [
+        "Restarted application",
+        "Restarted device",
+        "Checked error message",
+        "Escalated to IT"
+      ],
+      "Physical Damage": [
+        "Inspected device",
+        "Documented damage",
+        "Replaced device",
+        "Escalated to IT"
+      ],
+      "Other": ["Inspected device", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "Monitor": {
+      "No Display": [
+        "Checked power connection",
+        "Checked display cable",
+        "Changed input source",
+        "Replaced display cable",
+        "Replaced monitor"
+      ],
+      "Flickering": [
+        "Checked display cable",
+        "Reconnected display cable",
+        "Replaced display cable",
+        "Tested another monitor",
+        "Replaced monitor"
+      ],
+      "Touch Not Working": [
+        "Checked USB connection",
+        "Reconnected USB cable",
+        "Restarted device",
+        "Replaced monitor",
+        "Escalated to IT"
+      ],
+      "Display Issue": [
+        "Checked display settings",
+        "Checked display cable",
+        "Replaced display cable",
+        "Replaced monitor"
+      ],
+      "Physical Damage": ["Inspected monitor", "Documented damage", "Replaced monitor"],
+      "Other": ["Inspected monitor", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "Docking Station": {
+      "Not Working": [
+        "Checked power connection",
+        "Reconnected docking station",
+        "Restarted device",
+        "Replaced docking station"
+      ],
+      "No Connection": [
+        "Checked cables",
+        "Reconnected docking station",
+        "Restarted device",
+        "Replaced docking station"
+      ],
+      "USB Issue": [
+        "Reconnected USB device",
+        "Tested another USB port",
+        "Replaced docking station"
+      ],
+      "Display Issue": [
+        "Checked display cable",
+        "Checked display settings",
+        "Restarted device",
+        "Replaced docking station"
+      ],
+      "Physical Damage": [
+        "Inspected docking station",
+        "Documented damage",
+        "Replaced docking station"
+      ],
+      "Other": [
+        "Inspected docking station",
+        "Performed troubleshooting",
+        "Escalated to IT"
+      ]
+    },
+    "Keyboard": {
+      "Not Working": [
+        "Checked USB connection",
+        "Reconnected keyboard",
+        "Tested another USB port",
+        "Replaced keyboard"
+      ],
+      "Keys Not Working": [
+        "Inspected keyboard",
+        "Cleaned keyboard",
+        "Tested keyboard",
+        "Replaced keyboard"
+      ],
+      "Missing Keycap": ["Inspected keyboard", "Replaced keycap", "Replaced keyboard"],
+      "Connection Issue": [
+        "Checked USB connection",
+        "Reconnected keyboard",
+        "Tested another USB port",
+        "Replaced keyboard"
+      ],
+      "Physical Damage": ["Inspected keyboard", "Documented damage", "Replaced keyboard"],
+      "Other": ["Inspected keyboard", "Performed troubleshooting", "Replaced keyboard"]
+    },
+    "Mouse": {
+      "Not Working": [
+        "Checked USB connection",
+        "Reconnected mouse",
+        "Tested another USB port",
+        "Replaced mouse"
+      ],
+      "Cursor Issue": [
+        "Cleaned mouse sensor",
+        "Tested mouse",
+        "Restarted device",
+        "Replaced mouse"
+      ],
+      "Connection Issue": [
+        "Checked USB connection",
+        "Reconnected mouse",
+        "Tested another USB port",
+        "Replaced mouse"
+      ],
+      "Physical Damage": ["Inspected mouse", "Documented damage", "Replaced mouse"],
+      "Other": ["Inspected mouse", "Performed troubleshooting", "Replaced mouse"]
+    },
+    "A4 Printer": {
+      "Not Printing": [
+        "Checked printer status",
+        "Checked paper supply",
+        "Checked error messages",
+        "Cleared print queue",
+        "Restarted printer",
+        "Escalated to IT"
+      ],
+      "Paper Jam": ["Inspected paper path", "Removed jammed paper", "Tested printing"],
+      "Print Quality": [
+        "Checked toner level",
+        "Checked print settings",
+        "Replaced toner",
+        "Tested printing"
+      ],
+      "Paper Refill Needed": ["Refilled paper tray", "Tested printing"],
+      "Toner Replacement Needed": [
+        "Checked toner level",
+        "Replaced toner cartridge",
+        "Tested printing"
+      ],
+      "Connection Issue": [
+        "Checked network connection",
+        "Reconnected network cable",
+        "Restarted printer",
+        "Escalated to IT"
+      ],
+      "Other": ["Inspected printer", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "Big Label Printer": {
+      "Not Printing": [
+        "Checked printer status",
+        "Checked label roll",
+        "Checked error messages",
+        "Restarted printer",
+        "Tested printing",
+        "Escalated to IT"
+      ],
+      "Label Jam": [
+        "Opened printer",
+        "Removed jammed labels",
+        "Reloaded label roll",
+        "Tested printing"
+      ],
+      "Print Quality": [
+        "Checked label roll",
+        "Cleaned printhead",
+        "Checked ribbon",
+        "Tested printing"
+      ],
+      "Label Alignment": [
+        "Checked label positioning",
+        "Adjusted label guides",
+        "Calibrated printer",
+        "Tested printing"
+      ],
+      "New Label Roll Needed": [
+        "Replaced label roll",
+        "Calibrated printer",
+        "Tested printing"
+      ],
+      "Connection Issue": [
+        "Checked network connection",
+        "Reconnected network cable",
+        "Restarted printer",
+        "Escalated to IT"
+      ],
+      "Other": ["Inspected printer", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "Small Label (DTIN)": {
+      "Not Printing": [
+        "Checked printer status",
+        "Checked label roll",
+        "Checked error messages",
+        "Restarted printer",
+        "Tested printing",
+        "Escalated to IT"
+      ],
+      "Label Jam": [
+        "Opened printer",
+        "Removed jammed labels",
+        "Reloaded label roll",
+        "Tested printing"
+      ],
+      "Print Quality": ["Checked label roll", "Cleaned printhead", "Tested printing"],
+      "Label Alignment": [
+        "Checked label positioning",
+        "Adjusted label guides",
+        "Calibrated printer",
+        "Tested printing"
+      ],
+      "New Label Roll Needed": [
+        "Replaced label roll",
+        "Calibrated printer",
+        "Tested printing"
+      ],
+      "Connection Issue": [
+        "Checked network connection",
+        "Reconnected network cable",
+        "Restarted printer",
+        "Escalated to IT"
+      ],
+      "Other": ["Inspected printer", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "Document Scanner": {
+      "Not Scanning": [
+        "Checked power connection",
+        "Checked scanner connection",
+        "Restarted scanner",
+        "Tested scanning",
+        "Escalated to IT"
+      ],
+      "Paper Jam": [
+        "Opened scanner",
+        "Removed jammed paper",
+        "Cleaned paper path",
+        "Tested scanning"
+      ],
+      "Scan Quality": [
+        "Cleaned scanner glass",
+        "Checked scan settings",
+        "Tested scanning"
+      ],
+      "Connection Issue": [
+        "Checked USB connection",
+        "Checked network connection",
+        "Restarted scanner",
+        "Escalated to IT"
+      ],
+      "Other": ["Inspected scanner", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "Zebra Scanner": {
+      "Not Scanning": [
+        "Checked battery level",
+        "Cleaned scanner window",
+        "Tested barcode scanning",
+        "Reconnected scanner",
+        "Replaced scanner"
+      ],
+      "Not Charging": [
+        "Checked charging cradle",
+        "Cleaned charging contacts",
+        "Tested another charging station",
+        "Replaced battery",
+        "Replaced scanner"
+      ],
+      "Connection Issue": [
+        "Checked scanner connection",
+        "Reconnected scanner",
+        "Re-paired scanner",
+        "Restarted connected device",
+        "Escalated to IT"
+      ],
+      "Battery Issue": [
+        "Checked battery",
+        "Charged battery",
+        "Replaced battery",
+        "Tested scanner"
+      ],
+      "Physical Damage": ["Inspected scanner", "Documented damage", "Replaced scanner"],
+      "Other": ["Inspected scanner", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "MDE": {
+      "Not Starting": [
+        "Checked battery level",
+        "Charged device",
+        "Restarted device",
+        "Replaced device",
+        "Escalated to IT"
+      ],
+      "Not Scanning": [
+        "Cleaned scanner window",
+        "Tested barcode scanning",
+        "Restarted application",
+        "Restarted device",
+        "Escalated to IT"
+      ],
+      "Not Charging": [
+        "Checked charging station",
+        "Cleaned charging contacts",
+        "Tested another charger",
+        "Replaced device"
+      ],
+      "Connection Issue": [
+        "Checked Wi-Fi connection",
+        "Restarted device",
+        "Checked network status",
+        "Escalated to IT"
+      ],
+      "Software Issue": [
+        "Restarted application",
+        "Restarted device",
+        "Checked error messages",
+        "Escalated to IT"
+      ],
+      "Physical Damage": ["Inspected device", "Documented damage", "Replaced device"],
+      "Other": ["Inspected device", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "ProGlove": {
+      "Not Scanning": [
+        "Checked battery level",
+        "Cleaned scanner window",
+        "Checked gateway connection",
+        "Re-paired scanner",
+        "Replaced scanner"
+      ],
+      "Not Charging": [
+        "Checked charging cradle",
+        "Cleaned charging contacts",
+        "Tested another charging slot",
+        "Replaced scanner"
+      ],
+      "Connection Issue": [
+        "Checked gateway status",
+        "Reconnected gateway",
+        "Re-paired scanner",
+        "Restarted connected device",
+        "Escalated to IT"
+      ],
+      "Battery Issue": [
+        "Checked battery level",
+        "Charged scanner",
+        "Tested battery performance",
+        "Replaced scanner"
+      ],
+      "Physical Damage": ["Inspected scanner", "Documented damage", "Replaced scanner"],
+      "Other": ["Inspected scanner", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "ProGlove Charger": {
+      "Not Charging": [
+        "Checked power connection",
+        "Cleaned charging contacts",
+        "Tested another charging slot",
+        "Replaced charging station"
+      ],
+      "No Power": [
+        "Checked power cable",
+        "Checked power adapter",
+        "Tested power outlet",
+        "Replaced charging station"
+      ],
+      "Connection Issue": [
+        "Checked cables",
+        "Reconnected power supply",
+        "Replaced charging station"
+      ],
+      "Physical Damage": [
+        "Inspected charging station",
+        "Documented damage",
+        "Replaced charging station"
+      ],
+      "Other": [
+        "Inspected charging station",
+        "Performed troubleshooting",
+        "Escalated to IT"
+      ]
+    },
+    "Network Switch": {
+      "No Connection": [
+        "Checked power connection",
+        "Checked Ethernet cables",
+        "Checked port indicators",
+        "Escalated to IT"
+      ],
+      "Port Not Working": [
+        "Checked network cable",
+        "Checked port indicator",
+        "Tested another approved port",
+        "Escalated to IT"
+      ],
+      "No Power": ["Checked power adapter", "Checked power outlet", "Escalated to IT"],
+      "Physical Damage": ["Inspected switch", "Documented damage", "Escalated to IT"],
+      "Other": ["Inspected switch", "Performed troubleshooting", "Escalated to IT"]
+    },
+    "Cables / Adapters": {
+      "Not Working": ["Checked connections", "Tested cable", "Replaced cable or adapter"],
+      "Loose Connection": ["Reconnected cable", "Inspected connector", "Replaced cable"],
+      "Damaged": ["Inspected cable", "Documented damage", "Replaced cable or adapter"],
+      "Missing": ["Checked available stock", "Provided replacement"],
+      "Other": [
+        "Inspected cable or adapter",
+        "Performed troubleshooting",
+        "Replaced cable or adapter"
+      ]
+    },
+    "Power / Charger": {
+      "No Power": [
+        "Checked power outlet",
+        "Checked power cable",
+        "Tested another compatible adapter",
+        "Replaced power supply"
+      ],
+      "Not Charging": [
+        "Checked charging connection",
+        "Cleaned charging contacts",
+        "Tested another compatible charger",
+        "Replaced charger"
+      ],
+      "Damaged": ["Inspected charger", "Documented damage", "Replaced charger"],
+      "Missing": ["Checked available stock", "Provided replacement charger"],
+      "Other": ["Inspected charger", "Performed troubleshooting", "Replaced charger"]
+    },
+    "Other": {
+      "Not Working": ["Inspected device", "Performed troubleshooting", "Escalated to IT"],
+      "Connection Issue": ["Checked connections", "Restarted device", "Escalated to IT"],
+      "Physical Damage": [
+        "Inspected device",
+        "Documented damage",
+        "Requested replacement"
+      ],
+      "Missing": ["Checked available stock", "Requested replacement"],
+      "Other": ["Investigated issue", "Documented findings", "Escalated to IT"]
+    }
+  }
+}

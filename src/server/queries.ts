@@ -8,13 +8,12 @@ export type SessionUser = { id: string; role: UserRole };
 
 export const PAGE_SIZE = 50;
 
-export const LIST_MODES = ["all", "open", "new", "resolved", "closed"] as const;
+export const LIST_MODES = ["all", "open", "resolved", "closed"] as const;
 export type ListMode = (typeof LIST_MODES)[number];
 
 const MODE_STATUS: Record<ListMode, TicketStatus[] | undefined> = {
   all: undefined,
   open: [TicketStatus.NEW, TicketStatus.IN_PROGRESS],
-  new: [TicketStatus.NEW],
   resolved: [TicketStatus.RESOLVED],
   closed: [TicketStatus.CLOSED],
 };
@@ -95,6 +94,7 @@ export const ticketListSelect = {
   id: true,
   ticketNumber: true,
   description: true,
+  impact: true,
   status: true,
   createdAt: true,
   workplace: { select: { name: true } },
@@ -108,6 +108,7 @@ export type TicketListItem = Prisma.TicketGetPayload<{ select: typeof ticketList
 export interface TicketFilters {
   mode: ListMode;
   q?: string;
+  titleOnly?: boolean; // search only what the card title shows: category and description
   status?: TicketStatus;
   workplace?: string;
   category?: string;
@@ -126,7 +127,17 @@ function buildWhere(user: SessionUser, f: Omit<TicketFilters, "sort" | "dir" | "
   if (f.category) and.push({ category: { name: f.category } });
   if (f.assignee === "none") and.push({ assignedSupporterId: null });
   else if (f.assignee) and.push({ assignedSupporterId: f.assignee });
-  if (f.q) {
+  if (f.q && f.titleOnly) {
+    // Match word by word so a query can span both halves of "Category — description".
+    for (const word of f.q.split(/[\s—]+/).filter(Boolean)) {
+      and.push({
+        OR: [
+          { category: { name: { contains: word, mode: "insensitive" } } },
+          { description: { contains: word, mode: "insensitive" } },
+        ],
+      });
+    }
+  } else if (f.q) {
     const num = Number.parseInt(f.q.replace(/\D/g, ""), 10);
     and.push({
       OR: [

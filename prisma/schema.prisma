@@ -20,6 +20,11 @@ enum TicketStatus {
   CLOSED
 }
 
+enum TicketImpact {
+  SLOWED
+  BLOCKED
+}
+
 enum TicketHistoryAction {
   CREATED
   ASSIGNED
@@ -90,6 +95,7 @@ model Ticket {
   workplaceId         String
   categoryId          String
   description         String          @db.Text
+  impact              TicketImpact?
   status              TicketStatus    @default(NEW)
   resolutionType      String?         @db.VarChar(120)
   resolutionText      String?         @db.Text

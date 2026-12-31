@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { TicketStatus } from "@/src/generated/prisma/enums";
+import { TicketStatus, type TicketImpact } from "@/src/generated/prisma/enums";
 import type { Lang } from "@/src/lib/i18n";
 import type { TicketListItem } from "@/src/server/queries";
 import TopbarTitle from "./TopbarTitle";
@@ -31,6 +31,33 @@ export function formatDate(d: Date | null | undefined): string {
 
 export function Badge({ status, lang }: { status: TicketStatus; lang: Lang }) {
   return <span className={`badge ${STATUS[status].cls}`}>{STATUS[status][lang]}</span>;
+}
+
+export function ImpactBadge({
+  impact,
+  lang,
+}: {
+  impact: TicketImpact | null;
+  lang: Lang;
+}) {
+  const label =
+    impact === "BLOCKED"
+      ? lang === "en"
+        ? "Blocked"
+        : "Blockiert"
+      : impact === "SLOWED"
+        ? lang === "en"
+          ? "Slowed down"
+          : "Beeinträchtigt"
+        : lang === "en"
+          ? "Not specified"
+          : "Nicht angegeben";
+
+  return (
+    <span className={`impact-badge impact-${impact?.toLowerCase() ?? "unspecified"}`}>
+      {label}
+    </span>
+  );
 }
 
 export function PageHead({
@@ -105,91 +132,57 @@ export function TicketTable({
     );
   }
 
-  const head = (key: string | null, label: string) => {
-    if (!sort || !key) return <th>{label}</th>;
-    const on = sort.key === key;
-    return (
-      <th
-        className={`sortable ${on ? "sorted" : ""}`}
-        aria-sort={on ? (sort.dir === "asc" ? "ascending" : "descending") : "none"}
-      >
-        <Link
-          href={sort.hrefFor(key)}
-          style={{ color: "inherit", textDecoration: "none" }}
-        >
-          {label}
-          <span className="sortarrow">{on ? (sort.dir === "asc" ? "▲" : "▼") : "↕"}</span>
-        </Link>
-      </th>
-    );
-  };
-
   return (
     <>
-      <div className="tablewrap ticket-table-desktop">
-        <table>
-          <thead>
-            <tr>
-              {head("ticketNumber", "ID")}
-              {head("createdAt", en ? "Created" : "Erstellt")}
-              {head(null, en ? "Description" : "Beschreibung")}
-              {head(null, en ? "Workplace" : "Arbeitsplatz")}
-              {head(null, en ? "Category" : "Kategorie")}
-              {head("status", "Status")}
-              {head(null, en ? "Assigned to" : "Zugewiesen an")}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((t) => (
-              <tr key={t.id} className="incident-row">
-                <td>
-                  <Link href={`/tickets/${t.ticketNumber}`}>
-                    {ticketRef(t.ticketNumber)}
-                  </Link>
-                </td>
-                <td>{formatDate(t.createdAt)}</td>
-                <td>
-                  {t.description.length > 140
-                    ? `${t.description.slice(0, 140)}…`
-                    : t.description}
-                </td>
-                <td>{t.workplace.name}</td>
-                <td>{t.category.name}</td>
-                <td>
-                  <Badge status={t.status} lang={lang} />
-                </td>
-                <td>
-                  {t.assignedSupporter?.name ?? (en ? "Unassigned" : "Nicht zugewiesen")}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {sort && (
+        <nav
+          className="ticket-card-sort"
+          aria-label={en ? "Sort tickets" : "Ereignisse sortieren"}
+        >
+          <span>{en ? "Sort by:" : "Sortieren nach:"}</span>
+          {(
+            [
+              ["createdAt", en ? "Created" : "Erstellt"],
+              ["ticketNumber", "ID"],
+              ["status", "Status"],
+            ] as const
+          ).map(([key, label]) => {
+            const active = sort.key === key;
+            return (
+              <Link
+                key={key}
+                href={sort.hrefFor(key)}
+                className={active ? "active" : ""}
+                aria-current={active ? "true" : undefined}
+              >
+                {label}
+                {active ? (sort.dir === "asc" ? " ▲" : " ▼") : ""}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
       <div className="ticket-cards">
         {rows.map((t) => (
           <Link
-            className="ticket-card"
+            className={`ticket-card status-${t.status.toLowerCase()} impact-card-${t.impact?.toLowerCase() ?? "unspecified"}`}
             href={`/tickets/${t.ticketNumber}`}
             key={t.id}
-            aria-label={`${ticketRef(t.ticketNumber)}: ${t.description}`}
           >
+            <div className="ticket-card-meta">
+              <strong>{ticketRef(t.ticketNumber)}</strong>
+              <span>{formatDate(t.createdAt)}</span>
+            </div>
             <div className="ticket-card-heading">
               <Badge status={t.status} lang={lang} />
             </div>
-            <p className="ticket-card-description">
-              {t.description.length > 140
-                ? `${t.description.slice(0, 140)}…`
-                : t.description}
-            </p>
+            <h2 className="ticket-card-title">
+              {t.category.name} — {t.description}
+            </h2>
             <dl className="ticket-card-facts">
               <div>
                 <dt>{en ? "Workplace" : "Arbeitsplatz"}</dt>
                 <dd>{t.workplace.name}</dd>
-              </div>
-              <div>
-                <dt>{en ? "Category" : "Kategorie"}</dt>
-                <dd>{t.category.name}</dd>
               </div>
               <div className="ticket-card-assignee">
                 <dt>{en ? "Assigned to" : "Zugewiesen an"}</dt>

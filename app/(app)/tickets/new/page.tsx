@@ -1,6 +1,7 @@
 import { requireUser } from "@/src/lib/auth/authorization";
 import { getLang, pick } from "@/src/lib/i18n";
 import { lookups } from "@/src/server/queries";
+import { workplaceHierarchy } from "@/src/lib/workplaces";
 import { PageHead } from "../../_components/ui";
 import NewTicketForm from "./NewTicketForm";
 
@@ -11,9 +12,9 @@ export default async function NewTicketPage() {
   const lang = await getLang();
   const lk = await lookups();
   return (
-    <main className="content">
+    <main className="content new-ticket-page">
       <PageHead
-        title={pick(lang, "Neues Ereignis", "New incident")}
+        title={pick(lang, "Neues Ticket", "New ticket")}
         sub={pick(
           lang,
           "Erfasse ein Problem in wenigen Schritten.",
@@ -23,7 +24,7 @@ export default async function NewTicketPage() {
       />
       <div className="card">
         <NewTicketForm
-          workplaces={lk.workplaces.map((w) => w.name)}
+          workplaceHierarchy={workplaceHierarchy}
           categories={lk.categories.map((c) => c.name)}
           lang={lang}
         />

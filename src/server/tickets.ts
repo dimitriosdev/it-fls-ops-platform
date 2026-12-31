@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
   TicketHistoryAction,
+  TicketImpact,
   TicketStatus,
   UserRole,
 } from "@/src/generated/prisma/enums";
@@ -24,6 +25,7 @@ const createSchema = z.object({
   workplace: z.string().trim().min(1).max(200),
   category: z.string().trim().min(1).max(120),
   description: z.string().trim().min(5).max(5000),
+  impact: z.enum(TicketImpact),
   reporterId: id.optional(),
 });
 const assignSchema = z.object({ ticketId: id, supporterId: id });
@@ -31,7 +33,7 @@ const startSchema = z.object({ ticketId: id });
 const resolveSchema = z.object({
   ticketId: id,
   resolutionType: z.string().trim().min(1).max(120),
-  resolutionText: z.string().trim().min(1).max(5000),
+  resolutionText: z.string().trim().min(5).max(5000),
   timeSpentMinutes: z.number().int().min(0).max(100000).optional(),
   externalFollowup: z.boolean().default(false),
   externalPerson: z.string().trim().max(120).optional(),
@@ -70,6 +72,17 @@ export async function createTicket(input: unknown): Promise<TicketResult> {
   });
   if (!reporter) return fail("Invalid reporter.");
 
+  const activeCategoryNames = await prisma.category.findMany({
+    where: { isActive: true },
+    select: { name: true },
+  });
+  const normalizedCategory =
+    activeCategoryNames.find(
+      ({ name }) => name.toLowerCase() === data.category.toLowerCase(),
+    )?.name ??
+    activeCategoryNames.find(({ name }) => name.toLowerCase() === "other")?.name ??
+    "Other";
+
   // Free-text workplace/category: reuse the lookup row or create it.
   const [workplace, category] = await Promise.all([
     prisma.workplace.upsert({
@@ -78,9 +91,9 @@ export async function createTicket(input: unknown): Promise<TicketResult> {
       create: { name: data.workplace },
     }),
     prisma.category.upsert({
-      where: { name: data.category },
-      update: {},
-      create: { name: data.category },
+      where: { name: normalizedCategory },
+      update: { isActive: true },
+      create: { name: normalizedCategory, isActive: true },
     }),
   ]);
 
@@ -90,6 +103,7 @@ export async function createTicket(input: unknown): Promise<TicketResult> {
       workplaceId: workplace.id,
       categoryId: category.id,
       description: data.description,
+      impact: data.impact,
       history: {
         create: {
           actorId: user.id,
@@ -307,12 +321,28 @@ export async function addAttachment(input: unknown): Promise<TicketResult> {
 }
 
 const ticketIdSchema = z.object({ ticketId: id });
-const updateReporterDetailsSchema = z.object({
+const reporterResolveSchema = z.object({
   ticketId: id,
-  description: z.string().trim().min(5).max(5000),
-  workplace: z.string().trim().min(1).max(200),
-  category: z.string().trim().min(1).max(120),
+  resolutionText: z.string().trim().min(5).max(5000),
 });
+const updateReporterDetailsSchema = z.discriminatedUnion("field", [
+  z.object({
+    ticketId: id,
+    field: z.literal("description"),
+    value: z.string().trim().min(5).max(5000),
+  }),
+  z.object({
+    ticketId: id,
+    field: z.literal("workplace"),
+    value: z.string().trim().min(1).max(200),
+  }),
+  z.object({
+    ticketId: id,
+    field: z.literal("category"),
+    value: z.string().trim().min(1).max(120),
+  }),
+  z.object({ ticketId: id, field: z.literal("impact"), value: z.enum(TicketImpact) }),
+]);
 
 class ReporterTicketUpdateRejected extends Error {}
 
@@ -323,7 +353,7 @@ export async function updateReporterTicketDetails(input: unknown): Promise<Ticke
   if (user.role !== UserRole.REPORTER) {
     return fail("Only reporters can edit ticket details.");
   }
-  const { ticketId, description, workplace, category } = parsed.data;
+  const { ticketId } = parsed.data;
 
   try {
     return await prisma.$transaction(async (tx) => {
@@ -333,33 +363,61 @@ export async function updateReporterTicketDetails(input: unknown): Promise<Ticke
           reporterId: user.id,
           status: { in: [TicketStatus.NEW, TicketStatus.IN_PROGRESS] },
         },
-        select: { ticketNumber: true },
+        select: {
+          ticketNumber: true,
+          category: { select: { id: true, name: true } },
+        },
       });
       if (!ticket) throw new ReporterTicketUpdateRejected();
 
-      const [workplaceRecord, categoryRecord] = await Promise.all([
-        tx.workplace.upsert({
-          where: { name: workplace },
+      let data:
+        | { workplaceId: string }
+        | { categoryId: string }
+        | { description: string }
+        | { impact: TicketImpact };
+      if (parsed.data.field === "workplace") {
+        const workplace = await tx.workplace.upsert({
+          where: { name: parsed.data.value },
           update: {},
-          create: { name: workplace },
-        }),
-        tx.category.upsert({
-          where: { name: category },
-          update: {},
-          create: { name: category },
-        }),
-      ]);
+          create: { name: parsed.data.value },
+        });
+        data = { workplaceId: workplace.id };
+      } else if (parsed.data.field === "category") {
+        const categoryName = parsed.data.value;
+        if (ticket.category.name.toLowerCase() === categoryName.toLowerCase()) {
+          data = { categoryId: ticket.category.id };
+        } else {
+          const activeCategoryNames = await tx.category.findMany({
+            where: { isActive: true },
+            select: { name: true },
+          });
+          const normalizedCategory =
+            activeCategoryNames.find(
+              ({ name }) => name.toLowerCase() === categoryName.toLowerCase(),
+            )?.name ??
+            activeCategoryNames.find(({ name }) => name.toLowerCase() === "other")
+              ?.name ??
+            "Other";
+          const category = await tx.category.upsert({
+            where: { name: normalizedCategory },
+            update: { isActive: true },
+            create: { name: normalizedCategory, isActive: true },
+          });
+          data = { categoryId: category.id };
+        }
+      } else if (parsed.data.field === "description") {
+        data = { description: parsed.data.value };
+      } else {
+        data = { impact: parsed.data.value };
+      }
+
       const { count } = await tx.ticket.updateMany({
         where: {
           id: ticketId,
           reporterId: user.id,
           status: { in: [TicketStatus.NEW, TicketStatus.IN_PROGRESS] },
         },
-        data: {
-          description,
-          workplaceId: workplaceRecord.id,
-          categoryId: categoryRecord.id,
-        },
+        data,
       });
       if (count === 0) throw new ReporterTicketUpdateRejected();
 
@@ -378,9 +436,9 @@ export async function updateReporterTicketDetails(input: unknown): Promise<Ticke
 // The reporter marks their own open ticket as resolved (no supporter involved).
 export async function reporterResolveTicket(input: unknown): Promise<TicketResult> {
   const user = await requireUser();
-  const parsed = ticketIdSchema.safeParse(input);
+  const parsed = reporterResolveSchema.safeParse(input);
   if (!parsed.success) return fail("Invalid input.");
-  const { ticketId } = parsed.data;
+  const { ticketId, resolutionText } = parsed.data;
 
   return prisma.$transaction(async (tx) => {
     const before = await tx.ticket.findUnique({
@@ -399,6 +457,7 @@ export async function reporterResolveTicket(input: unknown): Promise<TicketResul
         status: TicketStatus.RESOLVED,
         resolvedAt: new Date(),
         resolutionType: "REPORTER",
+        resolutionText,
       },
     });
     if (count === 0) return fail("Ticket is already resolved or closed.");

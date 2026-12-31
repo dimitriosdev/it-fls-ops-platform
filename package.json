@@ -9,6 +9,7 @@
     "build": "next build",
     "db:generate": "prisma generate",
     "db:seed": "prisma db seed",
+    "db:update-categories": "tsx prisma/update-categories.ts",
     "start": "next start",
     "format": "prettier --write \"app/**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"app/**/*.{ts,tsx}\"",
