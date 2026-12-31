@@ -3,7 +3,9 @@ import { UserRole } from "@/src/generated/prisma/enums";
 import { requireUser } from "@/src/lib/auth/authorization";
 import { getLang, pick } from "@/src/lib/i18n";
 import { reporterTicketReports } from "@/src/server/queries";
-import { BarList, Metric, PageHead } from "../_components/ui";
+import BarList from "../_components/BarList";
+import Metric from "../_components/Metric";
+import PageHead from "../_components/PageHead";
 
 export const dynamic = "force-dynamic";
 

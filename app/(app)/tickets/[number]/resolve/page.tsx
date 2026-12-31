@@ -3,7 +3,8 @@ import { TicketStatus } from "@/src/generated/prisma/enums";
 import { requireSupporter } from "@/src/lib/auth/authorization";
 import { getLang, pick } from "@/src/lib/i18n";
 import { getTicketByNumber } from "@/src/server/queries";
-import { PageHead, ticketRef } from "../../../_components/ui";
+import PageHead from "../../../_components/PageHead";
+import { ticketRef } from "../../../_components/TicketStatus";
 import ResolveForm from "./ResolveForm";
 
 export const dynamic = "force-dynamic";

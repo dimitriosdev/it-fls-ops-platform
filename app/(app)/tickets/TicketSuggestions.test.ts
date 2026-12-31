@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import deviceSolutions from "@/src/data/device-solutions.json";
 import {
-  categoryForQuery,
-  matchingCategories,
+  deviceForQuery,
+  matchingDevices,
   matchingWorkplaces,
   problemRecommendations,
   workplaceSuggestions,
@@ -32,12 +32,12 @@ test("workplace search ranks name matches and keeps distinct full paths", () => 
 
 test("device search and fallback match ticket creation behavior", () => {
   const categories = ["Label Printer", "Printer", "Other"];
-  const matches = matchingCategories(categories, "printer");
+  const matches = matchingDevices(categories, "printer");
   assert.deepEqual(matches, ["Printer", "Label Printer"]);
-  assert.equal(categoryForQuery(categories, "printer", null, matches), "Printer");
-  assert.equal(categoryForQuery(categories, "print", null), null);
-  assert.equal(categoryForQuery(categories, "unknown", null), "Other");
-  assert.equal(categoryForQuery(categories, "print", "Label Printer"), "Label Printer");
+  assert.equal(deviceForQuery(categories, "printer", null, matches), "Printer");
+  assert.equal(deviceForQuery(categories, "print", null), null);
+  assert.equal(deviceForQuery(categories, "unknown", null), "Other");
+  assert.equal(deviceForQuery(categories, "print", "Label Printer"), "Label Printer");
 });
 
 test("problem recommendations use the selected device and fallback for unknown devices", () => {

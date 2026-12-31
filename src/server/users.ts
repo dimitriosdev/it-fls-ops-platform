@@ -25,12 +25,6 @@ function fail(error: string): ActionResult {
   return { ok: false, error };
 }
 
-function countOtherActiveAdmins(excludeUserId: string) {
-  return prisma.user.count({
-    where: { role: UserRole.ADMIN, isActive: true, id: { not: excludeUserId } },
-  });
-}
-
 export async function createUser(input: unknown): Promise<ActionResult> {
   await requireAdmin();
   const parsed = createUserSchema.safeParse(input);
@@ -57,20 +51,33 @@ export async function createUser(input: unknown): Promise<ActionResult> {
 }
 
 export async function changeUserRole(input: unknown): Promise<ActionResult> {
-  const admin = await requireAdmin();
+  await requireAdmin();
   const parsed = changeRoleSchema.safeParse(input);
   if (!parsed.success) return fail("Invalid input.");
   const { userId: id, role: newRole } = parsed.data;
 
-  if (
-    id === admin.id &&
-    newRole !== UserRole.ADMIN &&
-    (await countOtherActiveAdmins(id)) === 0
-  ) {
-    return fail("You cannot remove the last active admin.");
-  }
+  const result = await prisma.$transaction(async (tx) => {
+    const target = await tx.user.findUnique({
+      where: { id },
+      select: { role: true, isActive: true },
+    });
+    if (!target) return fail("User not found.");
 
-  await prisma.user.update({ where: { id }, data: { role: newRole } });
+    if (
+      target.role === UserRole.ADMIN &&
+      target.isActive &&
+      newRole !== UserRole.ADMIN &&
+      (await tx.user.count({
+        where: { role: UserRole.ADMIN, isActive: true, id: { not: id } },
+      })) === 0
+    ) {
+      return fail("You cannot remove the last active admin.");
+    }
+
+    await tx.user.update({ where: { id }, data: { role: newRole } });
+    return { ok: true } as const;
+  });
+  if (!result.ok) return result;
   revalidatePath("/admin");
   return { ok: true };
 }
@@ -81,12 +88,30 @@ export async function setUserActive(input: unknown): Promise<ActionResult> {
   if (!parsed.success) return fail("Invalid input.");
   const { userId: id, isActive } = parsed.data;
 
-  if (!isActive && id === admin.id) {
-    return fail("You cannot disable your own account.");
-  }
+  const result = await prisma.$transaction(async (tx) => {
+    if (!isActive) {
+      const target = await tx.user.findUnique({
+        where: { id },
+        select: { role: true, isActive: true },
+      });
+      if (!target) return fail("User not found.");
+      if (target.role === UserRole.ADMIN && target.isActive) {
+        if (id === admin.id) return fail("You cannot disable your own account.");
+        if (
+          (await tx.user.count({
+            where: { role: UserRole.ADMIN, isActive: true, id: { not: id } },
+          })) === 0
+        ) {
+          return fail("You cannot disable the last active admin.");
+        }
+      }
+    }
 
-  // getCurrentUser checks isActive on every request, so this also ends open sessions.
-  await prisma.user.update({ where: { id }, data: { isActive } });
+    // getCurrentUser checks isActive on every request, so this ends open sessions.
+    await tx.user.update({ where: { id }, data: { isActive } });
+    return { ok: true } as const;
+  });
+  if (!result.ok) return result;
 
   revalidatePath("/admin");
   return { ok: true };

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireSupporter } from "@/src/lib/auth/authorization";
 import { getLang, pick } from "@/src/lib/i18n";
 import { INVENTORY_ITEMS, INVENTORY_LOCATION } from "@/src/server/inventory-catalog";
-import { PageHead } from "../_components/ui";
+import PageHead from "../_components/PageHead";
 
 export const dynamic = "force-dynamic";
 

@@ -2,7 +2,7 @@ import { UserRole } from "@/src/generated/prisma/enums";
 import { requireAdmin } from "@/src/lib/auth/authorization";
 import { getLang, pick } from "@/src/lib/i18n";
 import { prisma } from "@/src/lib/prisma";
-import { PageHead } from "../_components/ui";
+import PageHead from "../_components/PageHead";
 import AutoFilterForm from "../_components/AutoFilterForm";
 import { changeRoleAction, setActiveAction } from "./actions";
 

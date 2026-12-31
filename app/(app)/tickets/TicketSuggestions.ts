@@ -52,11 +52,11 @@ export function matchingWorkplaces(suggestions: WorkplaceSuggestion[], query: st
     .slice(0, 8);
 }
 
-export function matchingCategories(categories: string[], query: string) {
+export function matchingDevices(devices: string[], query: string) {
   const parts = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!parts.length) return [];
-  return categories
-    .filter((category) => parts.every((part) => category.toLowerCase().includes(part)))
+  return devices
+    .filter((device) => parts.every((part) => device.toLowerCase().includes(part)))
     .sort((a, b) => {
       const aStarts = a.toLowerCase().startsWith(parts[0]);
       const bStarts = b.toLowerCase().startsWith(parts[0]);
@@ -66,21 +66,21 @@ export function matchingCategories(categories: string[], query: string) {
     .slice(0, 8);
 }
 
-export function categoryForQuery(
-  categories: string[],
+export function deviceForQuery(
+  devices: string[],
   query: string,
   selected: string | null,
-  matches = matchingCategories(categories, query),
+  matches = matchingDevices(devices, query),
 ) {
-  const exact = categories.find(
-    (category) => category.toLowerCase() === query.trim().toLowerCase(),
+  const exact = devices.find(
+    (device) => device.toLowerCase() === query.trim().toLowerCase(),
   );
   return (
     selected ??
     exact ??
     (matches.length > 0
       ? null
-      : (categories.find((category) => category.toLowerCase() === "other") ?? "Other"))
+      : (devices.find((device) => device.toLowerCase() === "other") ?? "Other"))
   );
 }
 
