@@ -120,6 +120,42 @@ preferences. Staff statistics have their own language toggle.
   workplaces. Staff Reports provides a statistics dashboard with date and
   supporter filters.
 
+### Automatic ticket updates
+
+The visible dashboard, staff ticket list, and ticket detail pages check for
+changes every 15 seconds for staff or 60 seconds for reporters. Returning to a
+visible tab or reconnecting also triggers a check. Only a scoped opaque revision
+is returned: reporters cannot check other reporters' activity. Ticket data is
+reloaded only after a change, retaining the current URL and scroll position.
+On ticket details, updates wait while an editor, changed assignment, or
+submission is active. Network and session problems are shown on the page;
+transient failures retry with backoff. Hidden tabs, failures, and outages can
+delay updates. Ticket creation, resolution forms, and other pages do not poll.
+
+Ticket, attachment, history, and ticket lookup-name writes update durable
+revisions through PostgreSQL triggers in the same transaction, including
+imports and category updates. Revision updates serialize on one staff-wide
+row, so bulk imports and concurrent writes can increase database load and
+contention. Do not disable the triggers or reset the revision table while
+live-update clients are running.
+
+Apply migrations with `npx prisma migrate deploy` **before** deploying this
+application version; an older application can run with the new triggers. For
+rollback, deploy the previous application first and leave the migration in
+place until all live-update clients and application instances have stopped.
+Back up the database before manually removing the triggers, functions, or
+revision table; Prisma does not automatically reverse deployed migrations. If
+database rollback is necessary, have an administrator remove those objects
+and reconcile Prisma's migration history before reapplying the migration and
+re-enabling live updates.
+
+Before production rollout, an owner must verify the Vercel and Neon plans,
+workplace-use eligibility, existing usage and allowances, and monitor function
+invocations, CPU, bandwidth, database compute, and errors. Polling can keep Neon
+compute active. Free-tier eligibility, costs, and uninterrupted service are not
+guaranteed. Adjust the polling intervals or roll back the feature if usage
+approaches the applicable limits.
+
 ## Inventory and order requests
 
 Supporters and admins can open **Inventory → Dashboard** to view the sample
@@ -162,6 +198,11 @@ rules before using their output.
 - `npm run lint`, `npm run typecheck`, `npm run format:check`, and
   `npm run build` are configured in [CI](.github/workflows/ci.yml).
   `npm run format` formats TypeScript files under `app/`.
+- Run the isolated live-update tests with
+  `npx tsx --test src/server/ticket-revision.test.ts src/lib/ticket-polling.test.ts`.
+  The revision test uses an in-memory PostgreSQL engine and does not connect to
+  the configured database. It does not replace a real concurrent-database or
+  cross-account deployment smoke test.
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/),
   enforced by commitlint via a Husky `commit-msg` hook. Use `npm run commit`
   (Commitizen) for a guided prompt. A `pre-commit` hook formats staged files.

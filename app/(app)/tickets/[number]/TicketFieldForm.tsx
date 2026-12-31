@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import type { WorkplaceHierarchy } from "@/src/lib/workplaces";
 import { updateReporterTicketDetailsAction, type FormState } from "../actions";
+import { TicketSubmissionStatus } from "../../_components/TicketLiveUpdates";
 import TicketDescriptionEditor from "./TicketDescriptionEditor";
 import TicketSuggestionEditor, { type SuggestionField } from "./TicketSuggestionEditor";
 
@@ -67,6 +68,7 @@ export default function TicketFieldForm({
 
   return (
     <form ref={formRef} action={action} className="ticket-description-form">
+      <TicketSubmissionStatus />
       <input type="hidden" name="ticketNumber" value={ticketNumber} />
       <input type="hidden" name="field" value={field} />
       {field === "impact" ? (

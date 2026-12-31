@@ -8,6 +8,7 @@ import logoMark from "../../assets/images/logo-dg-erp-mark-only.0e1f217bc91f6652
 import NavMenu from "./_components/NavMenu";
 import type { NavItem } from "./_components/NavLinks";
 import UserMenu from "./_components/UserMenu";
+import NewTicketBell from "./_components/NewTicketBell";
 
 export const dynamic = "force-dynamic";
 
@@ -77,21 +78,13 @@ export default async function AppLayout({ children }: Readonly<{ children: React
                 </Link>
               )}
               {staff && (
-                <Link
-                  className="bell"
+                <NewTicketBell
+                  count={newCount}
                   href={
                     user.role === UserRole.SUPPORTER ? "/dashboard" : "/tickets?mode=new"
                   }
-                  aria-label={t("Neue Ereignisse", "New tickets")}
-                  style={{ textDecoration: "none" }}
-                >
-                  🔔
-                  {newCount > 0 && (
-                    <span className="notification-count" style={{ display: "grid" }}>
-                      {newCount}
-                    </span>
-                  )}
-                </Link>
+                  label={t("Neue Ereignisse", "New tickets")}
+                />
               )}
               <UserMenu
                 name={user.name}

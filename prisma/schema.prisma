@@ -121,6 +121,12 @@ model Ticket {
   @@index([workplaceId, categoryId])
 }
 
+model TicketRevision {
+  scope    String @id
+  revision BigInt @default(0)
+  token    String @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+}
+
 model TicketHistory {
   id         String              @id @default(cuid())
   ticketId   String
