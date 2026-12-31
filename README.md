@@ -78,10 +78,9 @@ supplies the application role and active flag. A verified `@digitecgalaxus.ch`
 address without a profile gets a `REPORTER` profile on first sign-in. Disabled
 users cannot get back in.
 
-Admins can add users in Settings to give them a role before their first
-sign-in, and can manage roles and activation. No account needs to be created in
-Neon. The domain restriction is enforced by the application when it sends codes
-and reads sessions, not by the Neon Auth service itself.
+Admins can manage user roles and activation in Settings. No account needs to be
+created in Neon. The domain restriction is enforced by the application when it
+sends codes and reads sessions, not by the Neon Auth service itself.
 
 | Role        | Ticket access and navigation                                                       | Inventory and administration                                                                  |
 | ----------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -92,8 +91,8 @@ and reads sessions, not by the Neon Auth service itself.
 The staff dashboard defaults to **New** tickets; tabs select all, open, new,
 resolved, or closed tickets. Search and workplace, category, and assignee
 filters update automatically. The reporter dashboard defaults to all of the
-reporter's tickets and offers search and status tabs. Ticket lists use a table
-on larger screens and cards on mobile; mobile navigation exposes direct links.
+reporter's tickets and offers search and status tabs. Ticket cards use different
+background colors for open, resolved, and closed tickets; mobile navigation exposes direct links.
 German and English are available through the user menu, along with theme
 preferences. Staff statistics have their own language toggle.
 
@@ -102,17 +101,21 @@ preferences. Staff statistics have their own language toggle.
 - Signed-in users can create tickets with a workplace, category, and
   description. Existing workplace/category names are suggested, and new names
   are saved as lookup values.
+- Reporters select yellow for work slowed down or red for work blocked, then
+  submit the ticket.
+  Ticket lists and details show the reported impact; older tickets without a
+  recorded impact are marked as not specified.
 - A new ticket starts as `NEW`. Staff can take it over, moving it to
   `IN_PROGRESS`; admins can assign open tickets to an active supporter or
   admin.
 - Staff can record a resolution, including optional time spent and external
-  follow-up details. The reporter can also mark their own open ticket resolved.
-  Staff or the reporter can close a resolved ticket, or reopen a resolved or
-  closed ticket. A reopened ticket becomes `IN_PROGRESS` if assigned and `NEW`
-  otherwise.
-- Reporters can edit the description, workplace, and category of their own open
-  tickets. Ticket details show status, assignment, resolution, attachments, and
-  history where available.
+  follow-up details. Staff or the reporter can close a resolved ticket, or
+  reopen a resolved or closed ticket. A reopened ticket becomes `IN_PROGRESS`
+  if assigned and `NEW` otherwise.
+- Reporters can edit the description, workplace, category, and work impact of
+  their own open tickets using the same suggestions as ticket creation. Ticket
+  details show status, assignment, resolution, attachments, and history where
+  available.
 - Reporter Reports summarizes the user's ticket total, categories, and
   workplaces. Staff Reports provides a statistics dashboard with date and
   supporter filters.

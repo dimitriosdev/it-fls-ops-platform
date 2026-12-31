@@ -42,14 +42,7 @@ export default async function TicketsPage({
     q: one(sp.q)?.slice(0, 100),
     workplace: one(sp.workplace),
     category: one(sp.category),
-    // Supporters default to their own tickets, like the previous demo.
-    assignee: staff
-      ? sp.assignee === undefined
-        ? user.role === UserRole.SUPPORTER
-          ? user.id
-          : undefined
-        : one(sp.assignee)
-      : undefined,
+    assignee: staff ? one(sp.assignee) : undefined,
     sort:
       sortParam === "ticketNumber" || sortParam === "status" ? sortParam : "createdAt",
     dir: one(sp.dir) === "asc" ? "asc" : "desc",
@@ -83,7 +76,6 @@ export default async function TicketsPage({
   const tabLabels: Record<ListMode, string> = {
     all: t("Alle Ereignisse", "All tickets"),
     open: t("Offen", "Open"),
-    new: t("Neu", "New"),
     resolved: t("Gelöst", "Resolved"),
     closed: t("Geschlossen", "Closed"),
   };
@@ -124,7 +116,7 @@ export default async function TicketsPage({
           ))}
         </select>
         <select name="category" defaultValue={filters.category ?? ""}>
-          <option value="">{t("Alle Kategorien", "All categories")}</option>
+          <option value=""> {t("Alles", "All devices")}</option>
           {lk.categories.map((c) => (
             <option key={c.name}>{c.name}</option>
           ))}

@@ -1,0 +1,133 @@
+{
+  "IT_Devices": {
+    "Computer / Thin Client": [
+      "Not Starting",
+      "No Connection",
+      "Login Issue",
+      "Slow / Frozen",
+      "Software Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "Monitor": [
+      "No Display",
+      "Flickering",
+      "Touch Not Working",
+      "Display Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "Docking Station": [
+      "Not Working",
+      "No Connection",
+      "USB Issue",
+      "Display Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "Keyboard": [
+      "Not Working",
+      "Keys Not Working",
+      "Missing Keycap",
+      "Connection Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "Mouse": [
+      "Not Working",
+      "Cursor Issue",
+      "Connection Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "A4 Printer": [
+      "Not Printing",
+      "Paper Jam",
+      "Print Quality",
+      "Paper Refill Needed",
+      "Toner Replacement Needed",
+      "Connection Issue",
+      "Other"
+    ],
+    "Big Label Printer": [
+      "Not Printing",
+      "Label Jam",
+      "Print Quality",
+      "Label Alignment",
+      "New Label Roll Needed",
+      "Connection Issue",
+      "Other"
+    ],
+    "Small Label (DTIN)": [
+      "Not Printing",
+      "Label Jam",
+      "Print Quality",
+      "Label Alignment",
+      "New Label Roll Needed",
+      "Connection Issue",
+      "Other"
+    ],
+    "Document Scanner": [
+      "Not Scanning",
+      "Paper Jam",
+      "Scan Quality",
+      "Connection Issue",
+      "Other"
+    ],
+    "Zebra Scanner": [
+      "Not Scanning",
+      "Not Charging",
+      "Connection Issue",
+      "Battery Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "MDE": [
+      "Not Starting",
+      "Not Scanning",
+      "Not Charging",
+      "Connection Issue",
+      "Software Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "ProGlove": [
+      "Not Scanning",
+      "Not Charging",
+      "Connection Issue",
+      "Battery Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "ProGlove Charger": [
+      "Not Charging",
+      "No Power",
+      "Connection Issue",
+      "Physical Damage",
+      "Other"
+    ],
+    "Network Switch": [
+      "No Connection",
+      "Port Not Working",
+      "No Power",
+      "Physical Damage",
+      "Other"
+    ],
+    "Cables / Adapters": [
+      "Not Working",
+      "Loose Connection",
+      "Damaged",
+      "Missing",
+      "Other"
+    ],
+    "Power / Charger": ["No Power", "Not Charging", "Damaged", "Missing", "Other"],
+    "Andon lights": [
+      "Not Working",
+      "Connection Issue",
+      "Physical Damage",
+      "Missing",
+      "Other"
+    ],
+    "Other": ["Not Working", "Connection Issue", "Physical Damage", "Missing", "Other"]
+  }
+}

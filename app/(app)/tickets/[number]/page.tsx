@@ -7,6 +7,7 @@ import {
 } from "@/src/generated/prisma/enums";
 import { requireUser } from "@/src/lib/auth/authorization";
 import { getLang, pick } from "@/src/lib/i18n";
+import { workplaceHierarchy } from "@/src/lib/workplaces";
 import { getTicketByNumber, isStaff, lookups } from "@/src/server/queries";
 import { assignAction, ticketQuickAction } from "../actions";
 import TicketDescription from "./TicketDescription";
@@ -52,13 +53,9 @@ export default async function TicketDetailPage({
   const mine = ticket.assignedSupporterId === user.id;
   const isOwner = ticket.reporterId === user.id;
   const canEditDescription = user.role === UserRole.REPORTER && isOwner && open;
-  const supporters = user.role === UserRole.ADMIN ? (await lookups()).supporters : [];
-  const hasActions =
-    (staff && open) ||
-    (!staff && isOwner && open) ||
-    (ticket.status === TicketStatus.RESOLVED && (staff || isOwner)) ||
-    (!open && (staff || isOwner)) ||
-    (supporters.length > 0 && open);
+  const lk = user.role === UserRole.ADMIN || canEditDescription ? await lookups() : null;
+  const supporters = user.role === UserRole.ADMIN ? (lk?.supporters ?? []) : [];
+  const hasActions = (staff && open) || (!open && (staff || isOwner));
 
   const quick = (kind: string, label: string, primary = false) => (
     <form action={ticketQuickAction}>
@@ -100,15 +97,20 @@ export default async function TicketDetailPage({
             description={ticket.description}
             workplace={ticket.workplace.name}
             category={ticket.category.name}
+            impact={ticket.impact}
+            categories={lk?.categories.map((category) => category.name) ?? []}
+            workplaceHierarchy={canEditDescription ? workplaceHierarchy : {}}
             lang={lang}
             editable={canEditDescription}
+            resolution={ticket.resolutionText}
           >
             <dl className="ticket-facts">
               {fact(t("Status", "Status"), <Badge status={ticket.status} lang={lang} />)}
+              {fact(
+                t("Zuständig", "Assignee"),
+                ticket.assignedSupporter?.name ?? t("Nicht zugewiesen", "Unassigned"),
+              )}
               {fact(t("Melder", "Reporter"), ticket.reporter.name)}
-              {fact(t("Zuständig", "Assignee"), ticket.assignedSupporter?.name ?? "–")}
-              {fact(t("Arbeitsplatz", "Workplace"), ticket.workplace.name)}
-              {fact(t("Kategorie", "Category"), ticket.category.name)}
               {fact(t("Erstellt", "Created"), formatDate(ticket.createdAt))}
               {fact(t("Gelöst", "Resolved"), formatDate(ticket.resolvedAt))}
               {fact(t("Geschlossen", "Closed"), formatDate(ticket.closedAt))}
@@ -118,12 +120,6 @@ export default async function TicketDetailPage({
                 fact(t("Extern", "External"), ticket.externalPerson ?? "–")}
             </dl>
           </TicketDescription>
-          {ticket.resolutionText && (
-            <section className="ticket-content-section">
-              <h3>{t("Lösung", "Resolution")}</h3>
-              <p className="ticket-description">{ticket.resolutionText}</p>
-            </section>
-          )}
           {ticket.attachments.length > 0 && (
             <section className="ticket-content-section">
               <h3>{t("Anhänge", "Attachments")}</h3>
@@ -147,17 +143,9 @@ export default async function TicketDetailPage({
                 quick("takeover", t("Übernehmen", "Take over"), true)}
               {staff && open && mine && (
                 <Link className="btn primary" href={`/tickets/${number}/resolve`}>
-                  {t("Lösen", "Resolve")}
+                  {t("Als gelöst markieren", "Mark as resolved")}
                 </Link>
               )}
-              {!staff &&
-                isOwner &&
-                open &&
-                quick(
-                  "reporter-resolve",
-                  t("Als gelöst markieren", "Mark as resolved"),
-                  true,
-                )}
               {ticket.status === TicketStatus.RESOLVED &&
                 (staff || isOwner) &&
                 quick("close", t("Schliessen", "Close"), true)}

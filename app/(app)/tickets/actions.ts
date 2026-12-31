@@ -14,6 +14,7 @@ import {
 } from "@/src/server/tickets";
 import { requireUser } from "@/src/lib/auth/authorization";
 import { prisma } from "@/src/lib/prisma";
+import { resolveWorkplacePath } from "@/src/lib/workplaces";
 
 export type FormState = { error?: string };
 
@@ -38,10 +39,36 @@ export async function createTicketAction(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
+  const formString = (value: FormDataEntryValue | null) =>
+    typeof value === "string" ? value : "";
+  const selection = {
+    location: formString(formData.get("location")),
+    department: formString(formData.get("department")),
+    group: formString(formData.get("group")),
+  };
+  let workplace = formString(formData.get("workplace")).trim();
+
+  if (Object.values(selection).some(Boolean)) {
+    const selectedPath = resolveWorkplacePath({
+      ...selection,
+      workplace,
+    });
+    if (!selectedPath) {
+      return { error: "Please select a valid workplace suggestion." };
+    }
+    workplace = selectedPath;
+  }
+  if (!workplace) return { error: "Please enter a workplace." };
+  const impact = formData.get("impact");
+  if (impact !== "SLOWED" && impact !== "BLOCKED") {
+    return { error: "Please choose how the issue affects your work." };
+  }
+
   const result = await createTicket({
-    workplace: formData.get("workplace"),
+    workplace,
     category: formData.get("category"),
     description: formData.get("description"),
+    impact,
   });
   if (!result.ok) return { error: result.error };
   redirect(`/tickets/${result.ticketNumber}`);
@@ -60,7 +87,10 @@ export async function ticketQuickAction(formData: FormData): Promise<void> {
       result = await assignTicket({ ticketId: ticket.id, supporterId: user.id });
       break;
     case "reporter-resolve":
-      result = await reporterResolveTicket({ ticketId: ticket.id });
+      result = await reporterResolveTicket({
+        ticketId: ticket.id,
+        resolutionText: formData.get("resolution"),
+      });
       break;
     case "close":
       result = await closeTicket({ ticketId: ticket.id });
@@ -91,12 +121,11 @@ export async function updateReporterTicketDetailsAction(
   if (!ticket) return { error: "Ticket not found." };
   const result = await updateReporterTicketDetails({
     ticketId: ticket.id,
-    description: formData.get("description"),
-    workplace: formData.get("workplace"),
-    category: formData.get("category"),
+    field: formData.get("field"),
+    value: formData.get("value"),
   });
   if (!result.ok) return { error: result.error };
-  redirect(`/tickets/${ticket.ticketNumber}`);
+  return {};
 }
 
 export async function resolveTicketAction(
@@ -115,13 +144,13 @@ export async function resolveTicketAction(
 
   let input: Record<string, unknown>;
   if (outcome === "external") {
-    if (!target || !info) return { error: "Person/team and information are required." };
+    if (!target) return { error: "Person/team is required." };
     input = {
       resolutionType: "EXTERNAL",
-      resolutionText: `External person/team informed: ${target} — ${info}`,
+      resolutionText: `External person/team informed: ${target}${info ? ` — ${info}` : ""}`,
       externalFollowup: true,
       externalPerson: target,
-      externalNotes: info,
+      externalNotes: info || undefined,
     };
   } else if (outcome === "self_resolved") {
     input = {

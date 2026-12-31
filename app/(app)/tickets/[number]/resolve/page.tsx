@@ -25,14 +25,19 @@ export default async function ResolvePage({
   }
 
   return (
-    <main className="content">
+    <main className="content new-ticket-page resolve-ticket-page">
       <PageHead
         title={pick(lang, "Ereignis lösen", "Resolve incident")}
         sub={`${ticketRef(number)} · ${pick(lang, "Ergebnis dokumentieren", "Record the outcome")}`}
         back={{ href: `/tickets/${number}`, label: ticketRef(number) }}
       />
       <div className="card" style={{ maxWidth: 850 }}>
-        <ResolveForm ticketNumber={number} lang={lang} />
+        <ResolveForm
+          ticketNumber={number}
+          category={ticket.category.name}
+          description={ticket.description}
+          lang={lang}
+        />
       </div>
     </main>
   );

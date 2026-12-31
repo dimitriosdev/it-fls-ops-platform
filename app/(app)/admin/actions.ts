@@ -12,11 +12,15 @@ import {
   type ActionResult,
 } from "@/src/server/users";
 
-function finish(result: ActionResult): never {
+function finish(result: ActionResult, formData?: FormData): never {
   revalidatePath("/admin");
-  redirect(
-    result.ok ? "/admin?ok=1" : `/admin?error=${encodeURIComponent(result.error)}`,
-  );
+  const query = formData?.get("q");
+  const params = new URLSearchParams();
+  if (typeof query === "string" && query.trim()) {
+    params.set("q", query.trim().slice(0, 100));
+  }
+  params.set(result.ok ? "ok" : "error", result.ok ? "1" : result.error);
+  redirect(`/admin${params.size ? `?${params.toString()}` : ""}`);
 }
 
 export async function createUserAction(formData: FormData): Promise<void> {
@@ -26,12 +30,14 @@ export async function createUserAction(formData: FormData): Promise<void> {
       email: formData.get("email"),
       role: formData.get("role"),
     }),
+    formData,
   );
 }
 
 export async function changeRoleAction(formData: FormData): Promise<void> {
   finish(
     await changeUserRole({ userId: formData.get("userId"), role: formData.get("role") }),
+    formData,
   );
 }
 
@@ -41,6 +47,7 @@ export async function setActiveAction(formData: FormData): Promise<void> {
       userId: formData.get("userId"),
       isActive: formData.get("isActive") === "true",
     }),
+    formData,
   );
 }
 
@@ -49,7 +56,7 @@ const nameSchema = z.string().trim().min(1).max(80);
 export async function addLookupAction(formData: FormData): Promise<void> {
   await requireAdmin();
   const name = nameSchema.safeParse(formData.get("name"));
-  if (!name.success) finish({ ok: false, error: "Invalid name." });
+  if (!name.success) finish({ ok: false, error: "Invalid name." }, formData);
   const data = { name: name.data! };
   if (formData.get("kind") === "workplace") {
     await prisma.workplace.upsert({
@@ -64,5 +71,5 @@ export async function addLookupAction(formData: FormData): Promise<void> {
       create: data,
     });
   }
-  finish({ ok: true });
+  finish({ ok: true }, formData);
 }
