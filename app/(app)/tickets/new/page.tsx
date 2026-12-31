@@ -2,7 +2,7 @@ import { requireUser } from "@/src/lib/auth/authorization";
 import { getLang, pick } from "@/src/lib/i18n";
 import { lookups } from "@/src/server/queries";
 import { workplaceHierarchy } from "@/src/lib/workplaces";
-import { PageHead } from "../../_components/ui";
+import PageHead from "../../_components/PageHead";
 import NewTicketForm from "./NewTicketForm";
 
 export const dynamic = "force-dynamic";

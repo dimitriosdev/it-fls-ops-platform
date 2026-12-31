@@ -11,13 +11,13 @@ import { workplaceHierarchy } from "@/src/lib/workplaces";
 import { getTicketByNumber, isStaff, lookups } from "@/src/server/queries";
 import { assignAction, ticketQuickAction } from "../actions";
 import TicketDescription from "./TicketDescription";
+import PageHead from "../../_components/PageHead";
 import {
   Badge,
-  PageHead,
   formatDate,
   statusLabel,
   ticketRef,
-} from "../../_components/ui";
+} from "../../_components/TicketStatus";
 
 export const dynamic = "force-dynamic";
 

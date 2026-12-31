@@ -6,12 +6,14 @@ import {
   assignTicket,
   closeTicket,
   createTicket,
-  reopenTicket,
-  reporterResolveTicket,
   resolveTicket,
-  updateReporterTicketDetails,
   type TicketResult,
 } from "@/src/server/tickets";
+import {
+  reopenTicket,
+  reporterResolveTicket,
+  updateReporterTicketDetails,
+} from "@/src/server/ticket-reporter";
 import { requireUser } from "@/src/lib/auth/authorization";
 import { prisma } from "@/src/lib/prisma";
 import { resolveWorkplacePath } from "@/src/lib/workplaces";
@@ -137,7 +139,8 @@ export async function resolveTicketAction(
 
   const outcome = String(formData.get("outcome"));
   const minutesRaw = String(formData.get("minutes") ?? "").trim();
-  const timeSpentMinutes = minutesRaw ? Number.parseInt(minutesRaw, 10) : undefined;
+  const timeSpentMinutes =
+    minutesRaw && /^\d+$/.test(minutesRaw) ? Number(minutesRaw) : undefined;
   const target = String(formData.get("target") ?? "").trim();
   const info = String(formData.get("info") ?? "").trim();
   const description = String(formData.get("resolution") ?? "").trim();
